@@ -151,7 +151,7 @@ jobs:
           if not manager.is_file():
               raise SystemExit(f'Runner Android command-line tools are missing: {manager}')
           subprocess.run([str(manager), '--sdk_root=' + root,
-                          'platforms;android-37.0', 'build-tools;36.0.0'], check=True)
+                          'platforms;android-37.2', 'build-tools;36.0.0'], check=True)
           PY
       - name: Test and build candidate without signing secrets
         run: |
