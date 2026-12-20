@@ -1,3 +1,21 @@
+# Official v2.9.0 integration candidate
+
+## Current local preparation — 2026-12-19
+
+Owner authorized isolated local candidate preparation only. Current worktree `C:\src\SimpMusic-v290-ci`, branch `integration/v2.9.0-ci-review`; merge is uncommitted. Recreated on the deployed trusted CI base without discarding the original `C:\src\SimpMusic-v290` preparation. Owner subsequently authorized candidate commit/push and same-fork PR preparation for hosted checks. No production merge/signing/publication authorized.
+
+- Current trusted fork base: `a2925fb882bf8518c5e34e53cccea20115107fa5` (SDK-only successor of accepted release `8119ecf7f20d1fde93b40e52d46e500ccc96f89a`).
+- Official stable v2.9.0: release `488828281`, app `c2162d548c1afacad266286e2a371a95be83f149`, Core `1670c8cc14910f9d168d28f6d5551eed84868e62`. Prior app `b5cff20a32f8b8bfaa720a83a81320b4c988dba3`, Core `1830a60416dcac82d402fcedcc92c09fde94d567`.
+- Proposed version `2.9.0-tasker.1` / code7, NOT reserved; release history/drafts must be rechecked before release.
+- Reproduced five conflicted paths: two workflows, .gitignore, README and PlaylistViewModel. Entire workflow subtree restored to accepted base; upstream-only active Android/iOS workflows removed from candidate. Combined upstream ignore additions with fork secret/build exclusions; retained fork README introduction and upstream attribution, removed obsolete unpublished-fork claim.
+- PlaylistViewModel resolution retains upstream radio favorites/download/offline/shuffle changes and fork first-page readiness, explicit-first-track policy and capability cancellation. Removed merge-created duplicate `flow.first` import. MainActivity required additional API adaptation: getMixedForYou now emits Resource; only a nonempty Success proceeds. Errors/empty results fail without authorizing playback.
+- Independent read-only review found consent/dedup/resumed one-shot/navigation/updater guards retained. Upstream process-wide SharedViewModel can retain a pending navigation URI across recreation; revoked capability prevents that URI alone authorizing autoplay. Stale navigation remains a targeted device-test caveat, not a reproduced playback defect. No singleton redesign made.
+- Core review: database27→34 registered additive migrations require populated in-place upgrade testing; downgrading old APK after migration may be unsafe. Long-track resume defaults ON for podcasts/10-minute tracks. Downloaded-only/filter/skip settings can alter queue contents or playback. Saved-queue restore overlap remains inherited/unverified. Smart Downloads stays OFF; new downloaded-playlist refresh is a separate automatic-download path, not controlled by that toggle alone.
+- SDK provisioning patch prepared locally: Google's official repository2-3.xml confirms stable `platforms;android-37.2` (revision2, base-extension=true), matching app/Core compileSdk37 minorApiLevel2. Only two workflow package strings changed (integration check and release build); Build Tools36.0.0, signing job and gates unchanged. Owner authorized separate automation-only deployment: trusted commit `a2925fb882bf8518c5e34e53cccea20115107fa5` pushed normally to maintained branch and remote verified. Its only changes are these two package strings. Replacement candidate HEAD is that exact trusted commit, MERGE_HEAD is exact officialc2162d548; reviewed resolutions carried forward, workflow equality and no unresolved paths verified. Correct trusted ancestry is now present in the pending merge. Candidate commit/push now authorized; remote base and official tag rechecked unchanged immediately before commit. AGP9.5.3/Kotlin2.5.0; wrapper remains9.8.1. No SDK installation, candidate Gradle/Android tests/build run.
+- Offline maintenance suite exceeded120s on both attempts; earlier displayed tests passed but no full-suite pass claimed. Hosted tests/build required. Whitespace check reports inherited upstream README/localization/EOF whitespace; unrelated cleanup deferred. This preparation is source inspection, not runtime/device acceptance.
+
+## Historical v2.5.0 preparation (superseded status)
+
 # Official v2.5.0 integration candidate
 
 ## Current preparation — 2026-11-01
