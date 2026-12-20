@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -68,11 +69,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import simpmusic.composeapp.generated.resources.Res
 import simpmusic.composeapp.generated.resources.ai_translated
+import simpmusic.composeapp.generated.resources.kugou
 import simpmusic.composeapp.generated.resources.line_synced
+import simpmusic.composeapp.generated.resources.lrc_red
+import simpmusic.composeapp.generated.resources.lyrics_provided_by
 import simpmusic.composeapp.generated.resources.lyrics_provider_betterlyrics
 import simpmusic.composeapp.generated.resources.lyrics_provider_lrc
 import simpmusic.composeapp.generated.resources.lyrics_provider_simpmusic
 import simpmusic.composeapp.generated.resources.lyrics_provider_youtube
+import simpmusic.composeapp.generated.resources.netease
 import simpmusic.composeapp.generated.resources.offline_mode
 import simpmusic.composeapp.generated.resources.rich_synced
 import simpmusic.composeapp.generated.resources.spotify_lyrics_provider
@@ -97,6 +102,11 @@ internal fun AppleMusicLyricsView(
     outputName: String?,
     onOpenOutput: () -> Unit,
     modifier: Modifier = Modifier,
+    // The SoundCloud style borrows this page without the bottom cluster (owner's call): it has its
+    // own transport on its card, so it returns there through a back button in the header instead of
+    // the Lyrics pill.
+    showBottomCluster: Boolean = true,
+    onBack: (() -> Unit)? = null,
     dataStoreManager: DataStoreManager = koinInject(),
 ) {
     val localDensity = LocalDensity.current
@@ -156,7 +166,7 @@ internal fun AppleMusicLyricsView(
                     with(localDensity) { WindowInsets.statusBars.getTop(localDensity).toDp() } + 20.dp,
                 ),
         )
-        AppleMusicCompactHeader(state = state, actions = actions, typography = typography)
+        AppleMusicCompactHeader(state = state, actions = actions, typography = typography, onBack = onBack)
 
         Box(
             modifier =
@@ -312,11 +322,15 @@ internal fun AppleMusicLyricsView(
             )
         }
 
+        // Without the cluster, only the gesture bar's room is kept under the lyrics.
+        if (!showBottomCluster) {
+            Spacer(modifier = Modifier.height(with(localDensity) { WindowInsets.systemBars.getBottom(localDensity).toDp() }))
+        }
         // expand/shrink, not just fade: the Box above holds weight(1f), so removing the cluster
         // from the layout is what lets the lyrics grow into the freed space — a fade alone would
         // leave an empty band where the transport used to be.
         androidx.compose.animation.AnimatedVisibility(
-            visible = showCluster,
+            visible = showCluster && showBottomCluster,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {
@@ -341,7 +355,7 @@ internal fun AppleMusicLyricsView(
 private const val CLUSTER_AUTO_HIDE_MS = 8_000L
 
 @Composable
-private fun AppleMusicFloatingCircleButton(
+internal fun AppleMusicFloatingCircleButton(
     icon: ImageVector,
     onClick: () -> Unit,
 ) {
@@ -381,5 +395,8 @@ private fun appleMusicLyricsProviderText(lyricsData: NowPlayingScreenData.Lyrics
         LyricsProvider.SPOTIFY -> stringResource(Res.string.spotify_lyrics_provider)
         LyricsProvider.OFFLINE -> stringResource(Res.string.offline_mode)
         LyricsProvider.BETTER_LYRICS -> stringResource(Res.string.lyrics_provider_betterlyrics)
+        LyricsProvider.LRC_RED -> stringResource(Res.string.lyrics_provided_by, stringResource(Res.string.lrc_red))
+        LyricsProvider.KUGOU -> stringResource(Res.string.lyrics_provided_by, stringResource(Res.string.kugou))
+        LyricsProvider.NETEASE -> stringResource(Res.string.lyrics_provided_by, stringResource(Res.string.netease))
         LyricsProvider.AI -> ""
     }
